@@ -1,0 +1,163 @@
+import { useState } from "react";
+
+export default function TicTacToe() {
+  const [board, setBoard] = useState(Array(9).fill(null));
+  const [xIsNext, setXIsNext] = useState(true);
+  const [winner, setWinner] = useState(null);
+  const [winningCombo, setWinningCombo] = useState([]);
+  const [scores, setScores] = useState({ X: 0, O: 0, Draws: 0 });
+
+  const lines = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6],
+  ];
+
+  const checkWinner = (newBoard) => {
+    for (let [a, b, c] of lines) {
+      if (newBoard[a] && newBoard[a] === newBoard[b] && newBoard[a] === newBoard[c]) {
+        return { player: newBoard[a], combo: [a, b, c] };
+      }
+    }
+    if (newBoard.every((cell) => cell !== null)) return { player: "Draw", combo: [] };
+    return null;
+  };
+
+  const handleClick = (index) => {
+    if (board[index] || winner) return;
+
+    const newBoard = board.slice();
+    newBoard[index] = xIsNext ? "X" : "O";
+    setBoard(newBoard);
+
+    const result = checkWinner(newBoard);
+    if (result) {
+      setWinner(result.player);
+      setWinningCombo(result.combo);
+      if (result.player === "X" || result.player === "O") {
+        setScores({ ...scores, [result.player]: scores[result.player] + 1 });
+      } else {
+        setScores({ ...scores, Draws: scores.Draws + 1 });
+      }
+    } else {
+      setXIsNext(!xIsNext);
+    }
+  };
+
+  const resetGame = () => {
+    setBoard(Array(9).fill(null));
+    setXIsNext(true);
+    setWinner(null);
+    setWinningCombo([]);
+  };
+
+  const resetScores = () => {
+    setScores({ X: 0, O: 0, Draws: 0 });
+    resetGame();
+  };
+
+  return (
+    <div className="flex flex-col items-center p-6 min-h-screen bg-gradient-to-br from-indigo-600 to-purple-700 text-white">
+      <div className="text-center mb-8">
+        <h1 className="text-5xl font-bold mb-2 bg-gradient-to-r from-yellow-400 to-pink-400 bg-clip-text text-transparent">
+          🎮 Tic Tac Toe 🎮
+        </h1>
+        <p className="text-lg opacity-90">The Classic Strategy Game</p>
+      </div>
+
+      {/* Game Board */}
+      <div className="relative mb-6">
+        <div className="grid grid-cols-3 gap-3 p-4 bg-white/10 rounded-3xl backdrop-blur-sm shadow-2xl">
+          {board.map((cell, index) => (
+            <button
+              key={index}
+              onClick={() => handleClick(index)}
+              className={`
+                w-24 h-24 text-4xl font-bold flex items-center justify-center 
+                rounded-2xl shadow-lg transition-all duration-300 transform
+                ${winningCombo.includes(index) 
+                  ? "bg-gradient-to-br from-green-400 to-green-600 text-white animate-pulse scale-110" 
+                  : "bg-white text-indigo-600 hover:bg-gray-100"
+                }
+                ${cell ? "cursor-not-allowed" : "cursor-pointer hover:scale-105 hover:shadow-xl"}
+                ${!cell && !winner ? "hover:bg-gradient-to-br hover:from-blue-100 hover:to-purple-100" : ""}
+              `}
+              disabled={cell || winner}
+            >
+              <span className={`${cell === 'X' ? 'text-blue-600' : 'text-pink-600'} drop-shadow-lg`}>
+                {cell}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Game Status */}
+      <div className="text-center mb-6 p-4 bg-white/10 rounded-2xl backdrop-blur-sm min-w-[300px]">
+        {winner ? (
+          winner === "Draw" ? (
+            <div className="text-2xl font-bold text-yellow-300">
+              🤝 It's a Draw! 🤝
+            </div>
+          ) : (
+            <div className="text-2xl font-bold">
+              🏆 Winner: <span className={winner === 'X' ? 'text-blue-300' : 'text-pink-300'}>{winner}</span> 🏆
+            </div>
+          )
+        ) : (
+          <div className="text-xl">
+            Current Turn: <span className={`font-bold ${xIsNext ? 'text-blue-300' : 'text-pink-300'}`}>
+              {xIsNext ? "X" : "O"}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Action Buttons */}
+      <div className="flex gap-4 mb-8">
+        <button
+          onClick={resetGame}
+          className="px-8 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 shadow-lg text-lg font-semibold transition-all duration-300 transform hover:scale-105"
+        >
+          🔄 New Game
+        </button>
+        <button
+          onClick={resetScores}
+          className="px-8 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 shadow-lg text-lg font-semibold transition-all duration-300 transform hover:scale-105"
+        >
+          🗑️ Reset All
+        </button>
+      </div>
+
+      {/* Score Board */}
+      <div className="grid grid-cols-3 gap-6 text-center bg-white/10 rounded-2xl backdrop-blur-sm p-6 shadow-2xl">
+        <div className="bg-blue-500/20 rounded-xl p-4 border border-blue-300/30">
+          <div className="text-2xl mb-2">❌</div>
+          <p className="text-lg font-semibold text-blue-300">X Wins</p>
+          <p className="text-3xl font-bold text-blue-200">{scores.X}</p>
+        </div>
+        <div className="bg-yellow-500/20 rounded-xl p-4 border border-yellow-300/30">
+          <div className="text-2xl mb-2">🤝</div>
+          <p className="text-lg font-semibold text-yellow-300">Draws</p>
+          <p className="text-3xl font-bold text-yellow-200">{scores.Draws}</p>
+        </div>
+        <div className="bg-pink-500/20 rounded-xl p-4 border border-pink-300/30">
+          <div className="text-2xl mb-2">⭕</div>
+          <p className="text-lg font-semibold text-pink-300">O Wins</p>
+          <p className="text-3xl font-bold text-pink-200">{scores.O}</p>
+        </div>
+      </div>
+
+      {/* Game Rules */}
+      <div className="mt-8 max-w-md text-center text-sm opacity-75">
+        <p className="mb-2">🎯 <strong>How to Play:</strong></p>
+        <p>Get three of your marks (X or O) in a row - horizontally, vertically, or diagonally to win!</p>
+      </div>
+    </div>
+  );
+}
